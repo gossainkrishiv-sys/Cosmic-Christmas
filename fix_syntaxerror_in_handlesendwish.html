@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cosmic Christmas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'green-wall': '#18181C',
+            'g950': '#0d0d11',
+            'g900': '#141418',
+            'ink': '#141418',
+            'charcoal': '#18181C',
+            'charcoal-hi': '#22222b',
+            'violet': '#723BFA',
+            'on-violet': '#FFFFFF',
+            'violet-hi': '#b599ff',
+            'violet-lo': '#2a165e',
+            'lime': '#BBF500',
+            'on-lime': '#141418',
+            'on-background': '#F4F4F8',
+            'on-surface': '#F4F4F8',
+            'on-surface-variant': '#b4b4c4',
+            'outline': '#BBF500',
+            'error': '#ff79c6',
+          },
+          fontFamily: {
+            'display': ['"Unbounded"', 'sans-serif'],
+            'headline': ['"Unbounded"', 'sans-serif'],
+            'body': ['"Space Grotesk"', 'sans-serif'],
+            'label': ['"Space Grotesk"', 'sans-serif'],
+            'mono': ['"Silkscreen"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Silkscreen:wght@400;700&family=Unbounded:wght@500;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    :root {
+      --lime: #BBF500;
+      --lime-glow: rgba(187, 245, 0, 0.48);
+      --violet: #723BFA;
+      --violet-glow: rgba(114, 59, 250, 0.55);
+      --bg: #18181C;
+    }
+
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    [hidden] { display: none !important; }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: #F4F4F8;
+      overflow-x: hidden;
+    }
+
+    /* Ambient particle & confetti canvases */
+    #cosmic-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #cosmic-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 99; }
+
+    .scene {
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes sceneIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes twinkleLime {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px #BBF500); }
+      50% { opacity: 0.4; filter: drop-shadow(0 0 2px #BBF500); }
+    }
+    @keyframes twinkleViolet {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 9px #723BFA); }
+      50% { opacity: 0.35; filter: drop-shadow(0 0 2px #723BFA); }
+    }
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px #BBF500) drop-shadow(0 0 26px #723BFA); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 22px #BBF500) drop-shadow(0 0 42px #723BFA); }
+    }
+    @keyframes spinOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinOrbitReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes keyShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .scene:not([hidden]) {
+      animation: sceneIn 0.48s cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    .brand-gradient {
+      background: linear-gradient(120deg, #BBF500 0%, #e5ff80 42%, #723BFA 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 16px rgba(187, 245, 0, 0.25));
+    }
+
+    .tree-tier {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    .light-lime { animation: twinkleLime 1.7s infinite ease-in-out; }
+    .light-violet { animation: twinkleViolet 2.1s infinite ease-in-out; }
+    .star-topper {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starPulse 2.2s infinite ease-in-out;
+    }
+
+    .orbit-ring-1 {
+      border-top-color: #BBF500;
+      border-right-color: #BBF500;
+      box-shadow: 0 0 18px var(--lime-glow);
+      animation: spinOrbit 1.35s linear infinite;
+    }
+    .orbit-ring-2 {
+      border-bottom-color: #723BFA;
+      border-left-color: #723BFA;
+      box-shadow: 0 0 18px var(--violet-glow);
+      animation: spinOrbitReverse 1.9s linear infinite;
+    }
+    .orbit-ring-3 {
+      border-top-color: #F4F4F8;
+      border-left-color: rgba(187, 245, 0, 0.4);
+      animation: spinOrbit 2.6s linear infinite;
+    }
+
+    .shake {
+      animation: keyShake 0.36s ease;
+    }
+
+    .switch-glow {
+      box-shadow: 0 0 22px var(--lime-glow), 0 0 38px var(--violet-glow);
+    }
+
+    .puzzle-board {
+      touch-action: none;
+      user-select: none;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.72), 0 0 24px rgba(187, 245, 0, 0.14);
+    }
+    .puzzle-layer {
+      position: absolute;
+      inset: 0;
+      cursor: grab;
+      will-change: transform;
+      touch-action: none;
+    }
+    .puzzle-layer:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-charcoal text-on-background antialiased selection:bg-lime selection:text-on-lime">
+
+  <!-- Ambient drifting stars & celebration confetti -->
+  <canvas id="cosmic-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Shared Fixed Header -->
+  <header class="fixed top-0 inset-x-0 z-40 flex items-center gap-2 px-5 py-3 pointer-events-none">
+    <span class="pointer-events-auto inline-flex items-center px-4 py-1 rounded-full bg-ink/85 border border-violet/40 font-display text-xs text-lime tracking-wider shadow-lg">
+      COSMIC CHRISTMAS
+    </span>
+    <div class="flex-1"></div>
+    <button id="muteBtn" type="button" aria-pressed="false" aria-label="Toggle cosmic sound" class="pointer-events-auto w-9 h-9 rounded-full bg-ink/85 border border-violet/40 text-on-background flex items-center justify-center hover:border-lime transition-colors">
+      <span id="muteIcon" class="material-symbols-outlined text-lg" aria-hidden="true">volume_up</span>
+    </button>
+  </header>
+
+  <!-- SCENE 1: Bending Christmas Tree & Hidden Light Switch -->
+  <section id="sceneTree" class="scene relative min-h-screen w-full flex flex-col justify-between overflow-hidden pt-16 pb-6 px-5"
+    style="background: radial-gradient(circle at 20% 15%, rgba(187, 245, 0, 0.10), transparent 40%), radial-gradient(circle at 82% 80%, rgba(114, 59, 250, 0.16), transparent 45%), linear-gradient(180deg, #1b3b28 0%, #18181C 68%, #101014 100%);">
+
+    <div class="relative z-10 max-w-md mx-auto w-full text-center flex flex-col items-center gap-2 mt-2">
+      <h1 class="font-display text-2xl md:text-4xl font-extrabold brand-gradient tracking-wide">
+        Brush the Tree Aside
+      </h1>
+      <p class="font-body text-sm md:text-base text-on-surface-variant px-4 py-1.5 rounded-full bg-ink/70 border border-violet/30">
+        Hover or swipe across the tree to bend it and flip the switch behind it.
+      </p>
+    </div>
+
+    <!-- Interactive Tree Stage -->
+    <div id="treeStage" class="relative z-10 w-full max-w-md mx-auto h-96 flex items-end justify-center touch-none select-none">
+      <!-- Hidden Light Switch Behind the Tree -->
+      <button id="lightSwitchBtn" type="button" aria-label="Flip light switch to load Cosmic Christmas"
+        class="switch-glow group absolute bottom-24 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 p-2.5 rounded-xl bg-charcoal border-2 border-lime transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer">
+        <span class="font-mono text-[10px] text-on-surface tracking-widest">LIGHT</span>
+        <span class="w-10 h-14 rounded-lg bg-ink border border-lime/40 flex flex-col items-center justify-between p-1">
+          <span id="switchLed" class="w-2.5 h-2.5 rounded-full bg-violet transition-colors"></span>
+          <span id="switchRocker" class="w-6 h-6 rounded bg-violet flex items-center justify-center transition-transform duration-200">
+            <span class="material-symbols-outlined text-sm text-white" aria-hidden="true">power_settings_new</span>
+          </span>
+        </span>
+        <span class="font-mono text-[10px] text-lime tracking-widest">FLIP</span>
+      </button>
+
+      <!-- Realistic Evergreen SVG Christmas Tree -->
+      <svg id="treeSvg" viewBox="0 0 320 380" class="relative z-20 w-72 h-96 pointer-events-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]" role="img" aria-label="Realistic Christmas tree that bends when you hover or swipe">
+        <defs>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1A110E" />
+            <stop offset="50%" stop-color="#4A2E1F" />
+            <stop offset="100%" stop-color="#140D0A" />
+          </linearGradient>
+          <linearGradient id="pineDeep" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1E522B" />
+            <stop offset="60%" stop-color="#0C2E16" />
+            <stop offset="100%" stop-color="#06190B" />
+          </linearGradient>
+          <linearGradient id="pineRich" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2D7840" />
+            <stop offset="65%" stop-color="#134220" />
+            <stop offset="100%" stop-color="#082410" />
+          </linearGradient>
+          <linearGradient id="pineCrown" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4e9e2e" />
+            <stop offset="48%" stop-color="#1e5932" />
+            <stop offset="100%" stop-color="#0B2E16" />
+          </linearGradient>
+          <radialGradient id="violetOrb" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#EAF5EE" />
+            <stop offset="45%" stop-color="#723BFA" />
+            <stop offset="100%" stop-color="#250D5E" />
+          </radialGradient>
+          <radialGradient id="limeOrb" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="45%" stop-color="#BBF500" />
+            <stop offset="100%" stop-color="#3B4700" />
+          </radialGradient>
+          <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="45%" stop-color="#BBF500" />
+            <stop offset="100%" stop-color="#723BFA" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="160" cy="366" rx="76" ry="10" fill="#000" opacity="0.65" />
+
+        <g id="tierTrunk" class="tree-tier">
+          <path d="M144 294 L176 294 L182 364 C172 368 148 368 138 364 Z" fill="url(#trunkGrad)" />
+        </g>
+
+        <g id="tier1" class="tree-tier">
+          <path d="M160 196 C120 232 74 270 36 318 C58 315 78 324 96 316 C116 328 138 318 160 322 C182 318 204 328 224 316 C242 324 262 315 284 318 C246 270 200 232 160 196 Z" fill="url(#pineDeep)" />
+          <path d="M160 202 C128 234 90 268 56 308 C78 304 96 312 116 305 C134 314 148 308 160 311 C172 308 186 314 204 305 C224 312 242 304 264 308 C230 268 192 234 160 202 Z" fill="url(#pineRich)" />
+          <path d="M74 290 Q160 318 246 290" fill="none" stroke="#723BFA" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.95" />
+          <circle class="light-lime" cx="92" cy="296" r="7" fill="url(#limeOrb)" />
+          <circle class="light-violet" cx="158" cy="304" r="6.5" fill="url(#violetOrb)" />
+          <circle class="light-lime" cx="228" cy="296" r="7" fill="url(#limeOrb)" />
+        </g>
+
+        <g id="tier2" class="tree-tier">
+          <path d="M160 144 C126 178 86 216 56 258 C78 254 96 263 114 256 C132 266 146 259 160 262 C174 259 188 266 206 256 C224 263 242 254 264 258 C234 216 194 178 160 144 Z" fill="url(#pineDeep)" />
+          <path d="M160 150 C134 180 100 212 72 249 C92 246 108 253 124 247 C139 255 150 250 160 252 C170 250 181 255 196 247 C212 253 228 246 248 249 C220 212 186 180 160 150 Z" fill="url(#pineRich)" />
+          <path d="M88 232 Q160 256 232 232" fill="none" stroke="#BBF500" stroke-width="2" stroke-dasharray="3 5" opacity="0.9" />
+          <circle class="light-violet" cx="106" cy="238" r="6.5" fill="url(#violetOrb)" />
+          <circle class="light-lime" cx="164" cy="242" r="6" fill="url(#limeOrb)" />
+          <circle class="light-violet" cx="216" cy="236" r="6.5" fill="url(#violetOrb)" />
+        </g>
+
+        <g id="tier3" class="tree-tier">
+          <path d="M160 94 C134 126 102 158 78 198 C96 195 112 203 126 197 C140 205 150 199 160 202 C170 199 180 205 194 197 C208 203 224 195 242 198 C218 158 186 126 160 94 Z" fill="url(#pineDeep)" />
+          <path d="M160 100 C138 128 112 156 90 190 C106 188 120 194 132 189 C144 195 152 191 160 193 C168 191 176 195 188 189 C200 194 214 188 230 190 C208 156 182 128 160 100 Z" fill="url(#pineCrown)" />
+          <path d="M104 176 Q160 196 216 176" fill="none" stroke="#723BFA" stroke-width="2" stroke-dasharray="3 4" opacity="0.95" />
+          <circle class="light-lime" cx="124" cy="180" r="5.5" fill="url(#limeOrb)" />
+          <circle class="light-violet" cx="196" cy="178" r="5.5" fill="url(#violetOrb)" />
+        </g>
+
+        <g id="tier4" class="tree-tier">
+          <path d="M160 52 C142 80 120 108 102 140 C118 138 130 144 142 139 C152 144 156 141 160 142 C164 141 168 144 178 139 C190 144 202 138 218 140 C200 108 178 80 160 52 Z" fill="url(#pineCrown)" />
+          <circle class="light-violet" cx="146" cy="120" r="5" fill="url(#violetOrb)" />
+          <circle class="light-lime" cx="176" cy="124" r="4.5" fill="url(#limeOrb)" />
+          <circle cx="160" cy="40" r="26" fill="url(#starHalo)" opacity="0.85" />
+          <g class="star-topper">
+            <path d="M160 16 L165 34 L183 39 L165 44 L160 62 L155 44 L137 39 L155 34 Z" fill="#BBF500" stroke="#ffffff" stroke-width="1" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-md mx-auto w-full flex justify-center">
+      <div class="px-4 py-1.5 rounded-full bg-ink/85 border border-lime/40 flex items-center gap-2 shadow-lg">
+        <span class="material-symbols-outlined text-sm text-lime" aria-hidden="true">swipe</span>
+        <span class="font-mono text-xs text-on-background">MOVE CURSOR OR SWIPE TREE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: Orbiting Cosmic Loader -->
+  <section id="sceneLoader" hidden class="scene min-h-screen w-full flex items-center justify-center px-5"
+    style="background: radial-gradient(circle at center, rgba(114,59,250,0.18), #141418 70%);">
+    <div class="w-full max-w-sm rounded-2xl bg-ink/95 border border-violet p-8 flex flex-col items-center gap-6 text-center shadow-[0_0_50px_rgba(114,59,250,0.3)]">
+      <div class="relative w-36 h-36 flex items-center justify-center">
+        <div class="orbit-ring-1 absolute inset-0 rounded-full border-[3px] border-transparent"></div>
+        <div class="orbit-ring-2 absolute inset-3.5 rounded-full border-[3px] border-transparent"></div>
+        <div class="orbit-ring-3 absolute inset-7 rounded-full border-[3px] border-transparent"></div>
+        <svg class="w-10 h-10 star-topper" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="30,4 36,22 56,24 41,35 46,54 30,43 14,54 19,35 4,24 24,22" fill="#BBF500" />
+          <circle cx="30" cy="30" r="6" fill="#723BFA" />
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-1 w-full">
+        <h2 class="font-headline text-xl font-extrabold brand-gradient">Igniting Cosmic Lights</h2>
+        <p id="loadingStatus" class="font-mono text-xs text-lime">CALIBRATING DOT LAYERS...</p>
+      </div>
+
+      <div class="w-full h-2.5 rounded-full bg-charcoal border border-violet/40 overflow-hidden">
+        <div id="loadingBar" class="h-full w-0 rounded-full transition-all duration-150"
+          style="background: linear-gradient(90deg, #BBF500, #723BFA, #BBF500); box-shadow: 0 0 14px rgba(187,245,0,0.5);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: Multi-Level Dot-Layer Puzzle Console -->
+  <section id="scenePuzzle" hidden class="scene min-h-screen w-full flex items-center justify-center pt-16 pb-8 px-5"
+    style="background: radial-gradient(circle at 20% 20%, rgba(187,245,0,0.08), transparent 40%), radial-gradient(circle at 80% 80%, rgba(114,59,250,0.16), transparent 45%), #18181C;">
+    <div class="w-full max-w-md rounded-2xl bg-ink/95 border border-violet/50 p-6 flex flex-col gap-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+      <header class="flex flex-col gap-1 text-center">
+        <div class="flex items-center justify-between gap-2">
+          <span id="puzzleLevelBadge" class="font-mono text-xs text-violet-hi">LVL 1 // CIPHER</span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-charcoal border border-violet/40 font-mono text-[11px] text-lime">
+            <span class="material-symbols-outlined text-xs" aria-hidden="true">timer</span>
+            <span id="timerText">HINT IN 30s</span>
+          </span>
+        </div>
+        <h1 id="puzzleTitle" class="font-headline text-xl font-extrabold brand-gradient mt-1">
+          Try to find something to enter
+        </h1>
+        <p id="puzzleSubtitle" class="font-body text-xs md:text-sm text-on-surface-variant">
+          Slide the two glowing dot layers over the base layer until the dots spell a four-character code.
+        </p>
+      </header>
+
+      <!-- Layer Controls -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs text-on-surface-variant">
+          Active: <strong id="activeLayerName" class="text-violet-hi">Violet</strong>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button id="toggleVioletBtn" type="button" class="px-2.5 py-1 rounded-lg bg-violet-lo border border-violet text-white font-mono text-[11px] hover:brightness-110 active:scale-95 transition-transform">
+            Violet
+          </button>
+          <button id="toggleLimeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-charcoal-hi border border-lime text-lime font-mono text-[11px] hover:brightness-110 active:scale-95 transition-transform">
+            Lime
+          </button>
+          <button id="resetBoardBtn" type="button" class="px-2.5 py-1 rounded-lg bg-charcoal border border-violet/40 text-on-surface font-mono text-[11px] hover:bg-charcoal-hi active:scale-95 transition-colors">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- 6x6 Dot-Alignment Board -->
+      <div id="puzzleBoard" class="puzzle-board relative w-full aspect-square rounded-xl bg-charcoal border-2 border-lime overflow-hidden">
+        <div id="puzzleGrid" class="pointer-events-none absolute inset-0 grid grid-cols-6 grid-rows-6"></div>
+        <div id="baseDotLayer" class="pointer-events-none absolute inset-0"></div>
+        <div id="violetDotLayer" class="puzzle-layer" data-layer="violet"></div>
+        <div id="limeDotLayer" class="puzzle-layer" data-layer="lime"></div>
+      </div>
+
+      <!-- Subtle 30-Second Hint -->
+      <div id="hintBanner" hidden class="rounded-xl bg-violet-lo/80 border border-violet p-3 flex items-start gap-2">
+        <span class="material-symbols-outlined text-lg text-lime shrink-0" aria-hidden="true">lightbulb</span>
+        <p id="hintText" class="font-body text-xs md:text-sm text-white">
+          Hint: Slide both glowing dot layers until the dots lock into four characters across the grid.
+        </p>
+      </div>
+
+      <!-- 4-Character Code Entry -->
+      <form id="codeForm" class="flex items-center gap-2">
+        <input id="codeInput" type="text" maxlength="4" placeholder="____" autocomplete="off" aria-label="Enter four-character code"
+          class="flex-1 rounded-xl bg-charcoal border border-violet px-4 py-2.5 font-mono text-lg tracking-[0.3em] text-lime placeholder:text-on-surface-variant/40 focus:border-lime focus:ring-1 focus:ring-lime uppercase text-center" />
+        <button id="unlockBtn" type="button"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-lime text-on-lime font-bold text-sm tracking-wide uppercase shadow-[0_0_18px_rgba(187,245,0,0.4)] hover:brightness-105 active:scale-95 transition-transform">
+          Unlock
+        </button>
+      </form>
+
+      <div id="puzzleStatus" class="min-h-5 text-center font-mono text-xs text-error" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: KRISHIV Rating & Wish Menu -->
+  <section id="sceneMenu" hidden class="scene min-h-screen w-full flex items-center justify-center pt-16 pb-8 px-5"
+    style="background: radial-gradient(circle at 50% 20%, rgba(114,59,250,0.22), #141418 70%);">
+    <div class="w-full max-w-md rounded-2xl bg-charcoal/95 border-2 border-lime p-6 flex flex-col gap-5 shadow-[0_0_50px_rgba(114,59,250,0.3)]">
+      <header class="text-center flex flex-col items-center gap-1.5">
+        <div class="w-12 h-12 rounded-full bg-violet-lo border border-lime flex items-center justify-center shadow-[0_0_20px_rgba(187,245,0,0.35)]">
+          <span class="material-symbols-outlined text-2xl text-lime" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">celebration</span>
+        </div>
+        <span class="font-mono text-xs text-lime">ALL CIPHERS CLEARED</span>
+        <h1 class="font-headline text-xl font-extrabold brand-gradient">Welcome to Krishiv's Menu</h1>
+        <p class="font-body text-sm text-on-surface-variant">
+          You cracked both Cosmic Christmas ciphers! Rate <strong>KRISHIV</strong> and leave a wish for him.
+        </p>
+      </header>
+
+      <form id="wishForm" class="flex flex-col gap-4">
+        <div class="rounded-xl bg-ink border border-violet/40 p-4 flex flex-col items-center gap-2">
+          <span class="font-label font-bold text-sm text-on-surface">Rate <span class="text-lime">KRISHIV</span></span>
+          <div id="starRow" class="flex items-center gap-2" role="radiogroup" aria-label="Rate KRISHIV from 1 to 5 stars">
+            <button type="button" data-star="1" aria-label="1 star" class="star-btn p-1 rounded-full text-on-surface-variant hover:text-lime transition-transform hover:scale-110"><span class="material-symbols-outlined text-3xl" aria-hidden="true">star</span></button>
+            <button type="button" data-star="2" aria-label="2 stars" class="star-btn p-1 rounded-full text-on-surface-variant hover:text-lime transition-transform hover:scale-110"><span class="material-symbols-outlined text-3xl" aria-hidden="true">star</span></button>
+            <button type="button" data-star="3" aria-label="3 stars" class="star-btn p-1 rounded-full text-on-surface-variant hover:text-lime transition-transform hover:scale-110"><span class="material-symbols-outlined text-3xl" aria-hidden="true">star</span></button>
+            <button type="button" data-star="4" aria-label="4 stars" class="star-btn p-1 rounded-full text-on-surface-variant hover:text-lime transition-transform hover:scale-110"><span class="material-symbols-outlined text-3xl" aria-hidden="true">star</span></button>
+            <button type="button" data-star="5" aria-label="5 stars" class="star-btn p-1 rounded-full text-on-surface-variant hover:text-lime transition-transform hover:scale-110"><span class="material-symbols-outlined text-3xl" aria-hidden="true">star</span></button>
+          </div>
+          <span id="ratingLabel" class="font-mono text-xs text-violet-hi">TAP A STAR</span>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label font-bold text-sm text-on-surface">Leave a wish for <span class="text-lime">KRISHIV</span></span>
+          <textarea id="wishInput" rows="3" placeholder="Write a Cosmic Christmas wish for Krishiv..."
+            class="w-full rounded-xl bg-ink border border-violet/40 p-3 font-body text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-lime focus:ring-1 focus:ring-lime"></textarea>
+        </label>
+
+        <button id="sendWishBtn" type="button"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-lime text-on-lime font-bold text-sm uppercase tracking-wide shadow-[0_0_20px_rgba(187,245,0,0.4)] hover:brightness-105 active:scale-95 transition-transform">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
+          <span>Send Wish</span>
+        </button>
+      </form>
+      <!-- Keepsake Confirmation Card -->
+      <div id="wishSentCard" hidden class="rounded-xl bg-ink border border-lime p-4 flex flex-col gap-3 text-center">
+        <span class="font-label font-bold text-base text-lime">Ready for KRISHIV!</span>
+        <p id="wishSummaryText" class="font-body text-sm text-on-surface"></p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <a id="mailtoLink" href="https://wa.me/919911158339" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-1.5 rounded-lg bg-lime text-on-lime font-mono text-[11px] hover:brightness-105 active:scale-95 transition-transform">
+            WHATSAPP KRISHIV
+          </a>
+          <button id="copyReviewBtn" type="button"
+            class="px-4 py-1.5 rounded-lg bg-charcoal border border-lime text-lime font-mono text-[11px] hover:brightness-110 active:scale-95 transition-transform">
+            <span>COPY REVIEW</span>
+          </button>
+          <button id="replayBtn" type="button"
+            class="px-4 py-1.5 rounded-lg bg-violet text-white font-mono text-[11px] hover:brightness-110 active:scale-95 transition-transform">
+            PLAY AGAIN
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // ============================================
+    // 1. AMBIENT STARFIELD & CONFETTI CANVASES
+    // ============================================
+    const cosmicCanvas = document.getElementById('cosmic-canvas');
+    const cosmicCtx = cosmicCanvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let stars = [];
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function resizeCanvases() {
+      cosmicCanvas.width = confettiCanvas.width = window.innerWidth;
+      cosmicCanvas.height = confettiCanvas.height = window.innerHeight;
+    }
+
+    function initStars() {
+      const count = Math.min(85, Math.floor((cosmicCanvas.width * cosmicCanvas.height) / 14000));
+      const palette = ['#F4F4F8', '#BBF500', '#723BFA'];
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * cosmicCanvas.width,
+        y: Math.random() * cosmicCanvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vy: Math.random() * 0.35 + 0.12,
+        vx: (Math.random() - 0.5) * 0.18,
+        alpha: Math.random() * 0.65 + 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      }));
+    }
+
+    function drawStars() {
+      cosmicCtx.clearRect(0, 0, cosmicCanvas.width, cosmicCanvas.height);
+      for (const s of stars) {
+        s.y += s.vy;
+        s.x += s.vx;
+        if (s.y > cosmicCanvas.height + 4) { s.y = -4; s.x = Math.random() * cosmicCanvas.width; }
+        if (s.x < -4) s.x = cosmicCanvas.width + 4;
+        if (s.x > cosmicCanvas.width + 4) s.x = -4;
+        cosmicCtx.globalAlpha = s.alpha;
+        cosmicCtx.fillStyle = s.color;
+        cosmicCtx.beginPath();
+        cosmicCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        cosmicCtx.fill();
+      }
+      cosmicCtx.globalAlpha = 1;
+      requestAnimationFrame(drawStars);
+    }
+
+    function launchConfetti(count = 110) {
+      const colors = ['#BBF500', '#723BFA', '#F4F4F8', '#e5ff80', '#b599ff'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 160,
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 20);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vRot;
+        p.life -= 0.0085;
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      }
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    window.addEventListener('resize', () => { resizeCanvases(); initStars(); });
+    resizeCanvases();
+    initStars();
+    drawStars();
+
+    // ============================================
+    // 2. AUDIO CHIMES
+    // ============================================
+    let isMuted = false;
+    let audioCtx = null;
+    function playChime(freq, duration) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const muteBtn = document.getElementById('muteBtn');
+    const muteIcon = document.getElementById('muteIcon');
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+      muteIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
+    });
+
+    // ============================================
+    // 3. SCENE 1: SPRING-BENDING TREE & SWITCH
+    // ============================================
+    const sceneTree = document.getElementById('sceneTree');
+    const sceneLoader = document.getElementById('sceneLoader');
+    const scenePuzzle = document.getElementById('scenePuzzle');
+    const sceneMenu = document.getElementById('sceneMenu');
+
+    const treeStage = document.getElementById('treeStage');
+    const tiers = [
+      { el: document.getElementById('tierTrunk'), factor: 0.25 },
+      { el: document.getElementById('tier1'), factor: 0.55 },
+      { el: document.getElementById('tier2'), factor: 0.85 },
+      { el: document.getElementById('tier3'), factor: 1.15 },
+      { el: document.getElementById('tier4'), factor: 1.45 }
+    ];
+    let targetBend = 0;
+    let currentBend = 0;
+    let bendVel = 0;
+
+    function animateTree() {
+      const force = (targetBend - currentBend) * 0.1;
+      bendVel = (bendVel + force) * 0.8;
+      currentBend += bendVel;
+      for (const t of tiers) {
+        const deg = currentBend * 15 * t.factor;
+        const shiftX = currentBend * 28 * t.factor;
+        t.el.style.transform = `translateX(${shiftX.toFixed(2)}px) rotate(${deg.toFixed(2)}deg) skewX(${(deg * 0.3).toFixed(2)}deg)`;
+      }
+      requestAnimationFrame(animateTree);
+    }
+    requestAnimationFrame(animateTree);
+
+    function updateBend(clientX) {
+      const rect = treeStage.getBoundingClientRect();
+      const relX = (clientX - rect.left) / Math.max(1, rect.width);
+      targetBend = Math.max(-1, Math.min(1, (relX - 0.5) * 2.4));
+    }
+
+    treeStage.addEventListener('pointermove', (e) => updateBend(e.clientX));
+    treeStage.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) updateBend(e.touches[0].clientX);
+    }, { passive: true });
+    treeStage.addEventListener('pointerleave', () => {
+      // Keep the tree bent aside after hovering so the light switch stays accessible
+      if (Math.abs(targetBend) < 0.35) {
+        targetBend = targetBend < 0 ? -0.9 : 0.9;
+      }
+    });
+
+    const lightSwitchBtn = document.getElementById('lightSwitchBtn');
+    const switchLed = document.getElementById('switchLed');
+    const switchRocker = document.getElementById('switchRocker');
+    const loadingBar = document.getElementById('loadingBar');
+    const loadingStatus = document.getElementById('loadingStatus');
+
+    lightSwitchBtn.addEventListener('click', () => {
+      playChime(660, 0.18);
+      switchLed.style.background = '#BBF500';
+      switchRocker.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        sceneTree.hidden = true;
+        sceneLoader.hidden = false;
+        runLoader();
+      }, 220);
+    });
+
+    function runLoader() {
+      const steps = [
+        { pct: 32, text: 'IGNITING VIOLET & LIME DOTS...' },
+        { pct: 70, text: 'LOCKING CIPHER GRID...' },
+        { pct: 100, text: 'CONSOLE ONLINE' }
+      ];
+      let idx = 0;
+      loadingBar.style.width = '10%';
+      const iv = setInterval(() => {
+        if (idx < steps.length) {
+          loadingBar.style.width = steps[idx].pct + '%';
+          loadingStatus.textContent = steps[idx].text;
+          playChime(520 + idx * 110, 0.12);
+          idx++;
+        } else {
+          clearInterval(iv);
+          setTimeout(() => {
+            sceneLoader.hidden = true;
+            scenePuzzle.hidden = false;
+            startHintTimer();
+          }, 300);
+        }
+      }, 420);
+    }
+
+    // ============================================
+    // 4. SCENE 3: DOT-LAYER CIPHER ("XMAS" -> "2027")
+    // ============================================
+    const puzzleGrid = document.getElementById('puzzleGrid');
+    for (let i = 0; i < 36; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'border-r border-b border-lime/15';
+      puzzleGrid.appendChild(cell);
+    }
+
+    const levels = [
+      {
+        code: 'XMAS',
+        badge: 'LVL 1 // CIPHER',
+        title: 'Try to find something to enter',
+        subtitle: 'Slide the two glowing dot layers over the base layer until the dots spell a four-character code.',
+        hint: 'Hint: Slide both glowing dot layers until the dots lock into four letters across the grid.',
+        startOffsets: { violet: { x: 34, y: -30 }, lime: { x: -36, y: 32 } },
+        dots: {
+          base: [
+            [15,15],[21,21],[27,27],[33,33],[39,39],
+            [59,15],[59,21],[59,27],[59,33],[59,39],[65,21],[71,27],
+            [27,59],[23,67],[19,75],[15,83],[27,75],[31,75],
+            [63,59],[71,59],[79,59],[87,59],[63,71],[71,71],[79,71],[87,71]
+          ],
+          violet: [
+            [77,21],[83,15],[83,21],[83,27],[83,33],[83,39],
+            [63,65],[87,77],[63,83],[71,83],[79,83],[87,83]
+          ],
+          lime: [
+            [39,15],[33,21],[21,33],[15,39],
+            [31,67],[35,75],[39,83]
+          ]
+        }
+      },
+      {
+        code: '2027',
+        badge: 'LVL 2 // CIPHER',
+        title: 'One more cosmic lock',
+        subtitle: 'Slide the two glowing dot layers again to reveal the second four-character code.',
+        hint: 'Hint: Align both glowing dot layers over the white dots to read four digits.',
+        startOffsets: { violet: { x: -34, y: -28 }, lime: { x: 38, y: 30 } },
+        dots: {
+          base: [
+            [16,15],[24,15],[32,15],[38,15],[16,39],[24,39],[32,39],[38,39],
+            [60,15],[60,23],[60,31],[60,39],[68,15],[76,15],
+            [16,59],[24,59],[32,59],[38,59],[16,83],[24,83],[32,83],[38,83],
+            [60,59],[68,59],[76,59],[84,59]
+          ],
+          violet: [
+            [38,21],[32,27],[24,33],[16,33],
+            [84,65],[78,71],[72,77],[66,83]
+          ],
+          lime: [
+            [84,15],[84,23],[84,31],[84,39],[68,39],[76,39],
+            [38,65],[32,71],[24,77],[16,77]
+          ]
+        }
+      }
+    ];
+
+    function renderDots(el, coords, color, glow) {
+      el.innerHTML = '';
+      for (const [x, y] of coords) {
+        const dot = document.createElement('div');
+        dot.style.position = 'absolute';
+        dot.style.left = x + '%';
+        dot.style.top = y + '%';
+        dot.style.width = '11px';
+        dot.style.height = '11px';
+        dot.style.borderRadius = '999px';
+        dot.style.transform = 'translate(-50%, -50%)';
+        dot.style.background = color;
+        if (glow) dot.style.boxShadow = `0 0 12px ${color}`;
+        el.appendChild(dot);
+      }
+    }
+
+    const baseEl = document.getElementById('baseDotLayer');
+    const violetEl = document.getElementById('violetDotLayer');
+    const limeEl = document.getElementById('limeDotLayer');
+    const activeLayerName = document.getElementById('activeLayerName');
+    const puzzleLevelBadge = document.getElementById('puzzleLevelBadge');
+    const puzzleTitle = document.getElementById('puzzleTitle');
+    const puzzleSubtitle = document.getElementById('puzzleSubtitle');
+    const hintText = document.getElementById('hintText');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const puzzleStatus = document.getElementById('puzzleStatus');
+
+    let currentLevelIndex = 0;
+    const offsets = { violet: { ...levels[0].startOffsets.violet }, lime: { ...levels[0].startOffsets.lime } };
+    let activeLayer = 'violet';
+    let dragState = null;
+
+    function updateLayerPositions() {
+      violetEl.style.transform = `translate(${offsets.violet.x}px, ${offsets.violet.y}px)`;
+      limeEl.style.transform = `translate(${offsets.lime.x}px, ${offsets.lime.y}px)`;
+      activeLayerName.textContent = activeLayer === 'violet' ? 'Violet' : 'Lime';
+      activeLayerName.style.color = activeLayer === 'violet' ? '#b599ff' : '#BBF500';
+    }
+
+    function loadLevel(index, restartTimer = false) {
+      currentLevelIndex = index;
+      const lvl = levels[index];
+      puzzleLevelBadge.textContent = lvl.badge;
+      puzzleTitle.textContent = lvl.title;
+      puzzleSubtitle.textContent = lvl.subtitle;
+      hintText.textContent = lvl.hint;
+      renderDots(baseEl, lvl.dots.base, '#f2f9f4', false);
+      renderDots(violetEl, lvl.dots.violet, '#723BFA', true);
+      renderDots(limeEl, lvl.dots.lime, '#BBF500', true);
+      offsets.violet = { ...lvl.startOffsets.violet };
+      offsets.lime = { ...lvl.startOffsets.lime };
+      violetEl.style.display = '';
+      limeEl.style.display = '';
+      codeInput.value = '';
+      puzzleStatus.textContent = '';
+      updateLayerPositions();
+      if (restartTimer) startHintTimer();
+    }
+
+    loadLevel(0, false);
+
+    function startDrag(name, e) {
+      activeLayer = name;
+      dragState = { name, startX: e.clientX, startY: e.clientY, origX: offsets[name].x, origY: offsets[name].y };
+      updateLayerPositions();
+    }
+
+    violetEl.addEventListener('pointerdown', (e) => startDrag('violet', e));
+    limeEl.addEventListener('pointerdown', (e) => startDrag('lime', e));
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      offsets[dragState.name].x = dragState.origX + (e.clientX - dragState.startX);
+      offsets[dragState.name].y = dragState.origY + (e.clientY - dragState.startY);
+      updateLayerPositions();
+    });
+    window.addEventListener('pointerup', () => { dragState = null; });
+
+    document.getElementById('toggleVioletBtn').addEventListener('click', () => {
+      violetEl.style.display = violetEl.style.display === 'none' ? '' : 'none';
+    });
+    document.getElementById('toggleLimeBtn').addEventListener('click', () => {
+      limeEl.style.display = limeEl.style.display === 'none' ? '' : 'none';
+    });
+    document.getElementById('resetBoardBtn').addEventListener('click', () => {
+      const lvl = levels[currentLevelIndex];
+      offsets.violet = { ...lvl.startOffsets.violet };
+      offsets.lime = { ...lvl.startOffsets.lime };
+      violetEl.style.display = '';
+      limeEl.style.display = '';
+      puzzleStatus.textContent = '';
+      updateLayerPositions();
+    });
+
+    let hintCountdown = 30;
+    let hintTimer = null;
+    const timerText = document.getElementById('timerText');
+    const hintBanner = document.getElementById('hintBanner');
+
+    function startHintTimer() {
+      if (hintTimer) clearInterval(hintTimer);
+      hintCountdown = 30;
+      hintBanner.hidden = true;
+      timerText.textContent = 'HINT IN 30s';
+      hintTimer = setInterval(() => {
+        hintCountdown--;
+        if (hintCountdown > 0) {
+          timerText.textContent = `HINT IN ${hintCountdown}s`;
+        } else {
+          clearInterval(hintTimer);
+          timerText.textContent = 'HINT READY';
+          hintBanner.hidden = false;
+        }
+      }, 1000);
+    }
+
+    function handleUnlock() {
+      const val = codeInput.value.trim().toUpperCase();
+      const expected = levels[currentLevelIndex].code;
+      if (val === expected) {
+        if (hintTimer) clearInterval(hintTimer);
+        playChime(880, 0.25);
+        launchConfetti(currentLevelIndex < levels.length - 1 ? 80 : 140);
+        if (currentLevelIndex < levels.length - 1) {
+          puzzleStatus.style.color = '#BBF500';
+          puzzleStatus.textContent = 'Level 1 cleared! Loading Level 2...';
+          setTimeout(() => loadLevel(currentLevelIndex + 1, true), 650);
+        } else {
+          puzzleStatus.textContent = '';
+          scenePuzzle.hidden = true;
+          sceneMenu.hidden = false;
+        }
+      } else {
+        puzzleStatus.style.color = '#ff79c6';
+        puzzleStatus.textContent = val.length < 4
+          ? 'Enter 4 characters.'
+          : `"${val}" does not match — keep sliding the dot layers.`;
+        codeForm.classList.remove('shake');
+        void codeForm.offsetWidth;
+        codeForm.classList.add('shake');
+      }
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', handleUnlock);
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handleUnlock(); }
+    });
+    codeForm.addEventListener('submit', (e) => { e.preventDefault(); handleUnlock(); });
+
+    // ============================================
+    // 5. SCENE 4: KRISHIV RATING & WISH MENU
+    // ============================================
+    let selectedRating = 0;
+    const starBtns = document.querySelectorAll('.star-btn');
+    const ratingLabel = document.getElementById('ratingLabel');
+    const ratingLabels = ['TAP A STAR', '1 / 5 — SPARK', '2 / 5 — GLOW', '3 / 5 — COSMIC', '4 / 5 — NOVA', '5 / 5 — LEGEND!'];
+
+    function setRating(r) {
+      selectedRating = r;
+      starBtns.forEach((btn) => {
+        const val = Number(btn.getAttribute('data-star'));
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (val <= r) {
+          btn.style.color = '#BBF500';
+          btn.style.filter = 'drop-shadow(0 0 10px rgba(187,245,0,0.5))';
+          icon.style.fontVariationSettings = "'FILL' 1";
+        } else {
+          btn.style.color = '#b4b4c4';
+          btn.style.filter = '';
+          icon.style.fontVariationSettings = "'FILL' 0";
+        }
+      });
+      ratingLabel.textContent = ratingLabels[r] || ratingLabels[0];
+    }
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = Number(btn.getAttribute('data-star'));
+        playChime(600 + v * 60, 0.12);
+        setRating(v);
+      });
+    });
+
+    const wishForm = document.getElementById('wishForm');
+    const wishInput = document.getElementById('wishInput');
+    const wishSentCard = document.getElementById('wishSentCard');
+    const wishSummaryText = document.getElementById('wishSummaryText');
+    const mailtoLink = document.getElementById('mailtoLink');
+    const copyReviewBtn = document.getElementById('copyReviewBtn');
+    let lastReviewText = '';
+
+    function handleSendWish() {
+      const rating = selectedRating || 5;
+      if (!selectedRating) setRating(5);
+      const wish = wishInput.value.trim() || 'Wishing Krishiv a Cosmic Christmas!';
+      try {
+        localStorage.setItem('cosmic_christmas_krishiv', JSON.stringify({ rating, wish }));
+      } catch (err) {}
+      playChime(940, 0.3);
+      launchConfetti(140);
+
+      const message = `Cosmic Christmas Review for KRISHIV\nRating: ${rating}/5 stars\nWish: ${wish}`;
+      const whatsappUrl = `https://wa.me/919911158339?text=${encodeURIComponent(message)}`;
+      mailtoLink.href = whatsappUrl;
+      lastReviewText = `To: WhatsApp +91 9911158339\nRating for KRISHIV: ${rating}/5 stars\nWish: ${wish}`;
+
+      wishSummaryText.textContent = `Rated KRISHIV ${rating}/5 stars: "${wish}" — ready to send on WhatsApp to +91 9911158339`;
+      wishForm.hidden = true;
+      wishSentCard.hidden = false;
+      try {
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      } catch (err) {}
+    }
+
+    copyReviewBtn.addEventListener('click', () => {
+      const labelSpan = copyReviewBtn.querySelector('span');
+      const setCopied = () => {
+        if (labelSpan) labelSpan.textContent = 'COPIED!';
+        setTimeout(() => {
+          if (labelSpan) labelSpan.textContent = 'COPY REVIEW';
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastReviewText).then(setCopied).catch(setCopied);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = lastReviewText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        setCopied();
+      }
+    });
+
+    document.getElementById('sendWishBtn').addEventListener('click', handleSendWish);
+    wishForm.addEventListener('submit', (e) => { e.preventDefault(); handleSendWish(); });
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      wishForm.hidden = false;
+      wishSentCard.hidden = true;
+      wishInput.value = '';
+      loadLevel(0, false);
+      setRating(0);
+      targetBend = 0;
+      currentBend = 0;
+      bendVel = 0;
+      switchLed.style.background = '#723BFA';
+      switchRocker.style.transform = 'translateY(0)';
+      sceneMenu.hidden = true;
+      sceneTree.hidden = false;
+    });
+  </script>
+</body>
+</html>
